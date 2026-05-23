@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ahmad/facilitater && whishes</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        :root {
+            --bg-light: #f8fafc;
+            --card-light: rgba(255,255,255,0.75);
+            --text-dark: #0f172a;
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --accent: #8b5cf6;
+            --glass-border: rgba(255,255,255,0.3);
+            --shadow-sm: 0 20px 35px -12px rgba(0,0,0,0.1);
+        }
+
+        body.dark {
+            --bg-light: #0a0f1e;
+            --card-light: rgba(20, 27, 45, 0.85);
+            --text-dark: #f1f5f9;
+            --glass-border: rgba(255,255,255,0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            scroll-behavior: smooth;
+            transition: background 0.3s, color 0.2s;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+
+        /* Glassmorphism + modern UI */
+        .glass-card, nav, .testimonial-card, .course-card, .dashboard-card, .quiz-card {
+            backdrop-filter: blur(12px);
+            background: var(--card-light);
+            border-radius: 28px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        button, .btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover, .btn:hover { transform: scale(1.02); box-shadow: 0 10px 20px -5px rgba(59,130,246,0.5); }
+
+        /* Hero animated background */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at 10% 30%, rgba(59,130,246,0.2), transparent 70%);
+        }
+        .animated-bg {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: repeating-linear-gradient(45deg, rgba(139,92,246,0.05) 0px, rgba(139,92,246,0.05) 2px, transparent 2px, transparent 8px);
+            animation: drift 40s linear infinite;
+        }
+        @keyframes drift { 0% { transform: translate(0,0) rotate(0deg); } 100% { transform: translate(20px,20px) rotate(2deg); } }
+
+        /* Responsive Grid & Layouts */
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .grid-courses { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 28px; margin-top: 30px; }
+
+        /* Mobile menu */
+        .nav-links { display: flex; gap: 32px; align-items: center; }
+        .mobile-menu-icon { display: none; font-size: 28px; cursor: pointer; }
+        @media (max-width: 768px) {
+            .nav-links { display: none; flex-direction: column; width: 100%; background: var(--card-light); backdrop-filter: blur(20px); border-radius: 20px; padding: 20px; margin-top: 16px; gap: 20px; }
+            .nav-links.active { display: flex; }
+            .mobile-menu-icon { display: block; }
+            .flex-between { flex-direction: column; align-items: stretch; }
+            .hero-content { text-align: center; }
+        }
+
+        /* sliders, counters, etc */
+        .counter-item { text-align: center; padding: 20px; background: rgba(59,130,246,0.1); border-radius: 30px; backdrop-filter: blur(4px); }
+        .testimonial-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 24px; padding: 20px 0; }
+        .testimonial-card { min-width: 300px; scroll-snap-align: start; padding: 24px; }
+
+        /* Modal / Popup */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background: var(--card-light); border-radius: 32px; max-width: 500px; width: 90%; padding: 28px; }
+
+        /* Dark mode toggle */
+        .dark-toggle { background: #1e293b; padding: 8px 16px; border-radius: 40px; cursor: pointer; }
+
+        /* notifications */
+        .notification-toast { position: fixed; bottom: 25px; right: 25px; background: var(--primary); color: white; padding: 12px 24px; border-radius: 60px; z-index: 1100; animation: fadeUp 0.4s; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        footer a { color: inherit; margin: 0 12px; font-size: 1.4rem; }
+        .back-to-top { position: fixed; bottom: 30px; right: 30px; background: var(--primary); border-radius: 50%; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 99; }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav style="position: sticky; top: 0; z-index: 100; backdrop-filter: blur(20px); background: rgba(var(--bg-light),0.7); padding: 16px 24px;">
+    <div class="container flex-between">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <i class="fas fa-graduation-cap" style="font-size: 32px; color: var(--primary);"></i>
+            <h2>ahmad's facilitate && whishes</h2>
+        </div>
+        <div class="mobile-menu-icon" id="mobileMenuIcon"><i class="fas fa-bars"></i></div>
+        <div class="nav-links" id="navLinks">
+            <a href="#home" data-nav>Home</a>
+            <a href="#coursesSection" data-nav>Courses</a>
+            <a href="#studentPortal" data-nav>Student Portal</a>
+            <a href="#teacherPortal" data-nav>Teacher Portal</a>
+            <a href="#contact" data-nav>Contact</a>
+            <div class="dark-toggle" id="darkModeToggle"><i class="fas fa-moon"></i> Dark</div>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <!-- Home Hero -->
+    <section id="home" class="hero" style="padding: 80px 0;">
+        <div class="animated-bg"></div>
+        <div class="container hero-content">
+            <h1 style="font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, #3b82f6, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent;">Shape Your Future With <span id="typedText"></span></h1>
+            <p style="font-size: 1.2rem; margin: 20px 0;">Empowering students & teachers with innovative tools, AI-driven insights, and futuristic classrooms.</p>
+            <div style="display: flex; gap: 18px; flex-wrap: wrap; margin-top: 24px;">
+                <button class="btn" id="getStartedBtn">Get Started <i class="fas fa-arrow-right"></i></button>
+                <button class="btn" id="registerHeroBtn">Register</button>
+                <button class="btn" id="learnMoreBtn">Learn More</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Animated Counters -->
+    <div class="container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 24px; margin: 40px auto;">
+        <div class="counter-item"><i class="fas fa-user-graduate fa-2x"></i><h2 class="counter" data-target="3250">0</h2><p>Students</p></div>
+        <div class="counter-item"><i class="fas fa-chalkboard-user fa-2x"></i><h2 class="counter" data-target="180">0</h2><p>Teachers</p></div>
+        <div class="counter-item"><i class="fas fa-book-open fa-2x"></i><h2 class="counter" data-target="56">0</h2><p>Courses</p></div>
+        <div class="counter-item"><i class="fas fa-trophy fa-2x"></i><h2 class="counter" data-target="1240">0</h2><p>Graduates</p></div>
+    </div>
+
+    <!-- Featured Courses Section -->
+    <section id="coursesSection" class="container" style="margin: 60px auto;">
+        <h2 style="font-size: 2rem;">🔥 Featured Courses</h2>
+        <div class="grid-courses" id="coursesGrid"></div>
+    </section>
+
+    <!-- Testimonials Slider -->
+    <div class="container"><h2>🌟 What Students Say</h2><div class="testimonial-slider" id="testimonialSlider"></div></div>
+
+    <!-- Student Portal Section -->
+    <section id="studentPortal" class="container" style="margin: 80px auto; background: rgba(59,130,246,0.05); border-radius: 48px; padding: 40px 24px;">
+        <h2>🎓 Student Portal</h2>
+        <div id="studentAuthArea">
+            <div id="studentLoginForm">
+                <input type="text" id="studentEmail" placeholder="Email" style="padding:12px; margin:8px; width:240px;"><br>
+                <input type="password" id="studentPassword" placeholder="Password"><br>
+                <button id="studentLoginBtn">Login / Register</button>
+                <p id="studentMsg"></p>
+            </div>
+            <div id="studentDashboard" style="display:none;">
+                <button id="logoutStudentBtn">Logout</button>
+                <div class="dashboard-card" style="margin:20px 0;"><h3>Profile</h3><p id="profileName"></p><button id="editProfileBtn">Edit Profile</button></div>
+                <div><h3>Courses Enrolled</h3><ul id="enrolledList"></ul></div>
+                <div><h3>Attendance: <span id="attendancePercent">92%</span></h3><progress value="92" max="100"></progress></div>
+                <div><h3>Assignments</h3><p>Math: ✅ Submitted | Physics: ⏳ Pending</p></div>
+                <div><h3>Notifications</h3><div id="notifList"></div></div>
+                <div><button id="darkToggleDashboard" style="margin-top:12px;">🌓 Toggle Dark Mode</button></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Teacher Portal & Quiz System + Study Timetable -->
+    <section id="teacherPortal" class="container" style="margin: 60px auto;">
+        <h2>👩‍🏫 Teacher Portal</h2>
+        <div><input type="text" id="teacherUser" placeholder="Teacher ID"><input type="password" id="teacherPass" placeholder="pass"><button id="teacherLoginBtn">Login (demo: admin/123)</button></div>
+        <div id="teacherPanel" style="display:none; margin-top:20px;">
+            <h4>Upload Assignment</h4>
+            <input type="text" id="assignTitle" placeholder="Title"><button id="uploadAssignBtn">Upload</button>
+            <h4>Add Grade for Student</h4>
+            <input type="text" id="gradeStudent" placeholder="student email"><input type="number" id="gradeValue" placeholder="Grade"><button id="addGradeBtn">Add Grade</button>
+            <canvas id="performanceChart" width="400" height="200" style="max-width:100%; margin-top:20px;"></canvas>
+            <button id="teacherLogoutBtn">Logout</button>
+        </div>
+    </section>
+
+    <!-- Quiz System + Timetable generator + Notes -->
+    <div class="container" style="margin: 40px auto;">
+        <div class="glass-card" style="padding:28px;">
+            <h3>📝 Interactive Quiz: JavaScript Basics</h3>
+            <div id="quizArea">
+                <div id="quizQuestions"></div>
+                <button id="submitQuiz">Submit Quiz</button>
+                <div id="quizScore"></div>
+                <button id="certificateBtn" style="margin-top:12px;">🎓 Preview Certificate</button>
+            </div>
+        </div>
+        <div class="glass-card" style="margin-top:30px;padding:28px;">
+            <h3>📅 Study Timetable Generator</h3>
+            <input type="text" id="timetableSubject" placeholder="Subject"><button id="addSlotBtn">Add Study Slot</button>
+            <ul id="timetableList"></ul>
+            <h3>📝 Notes (auto-save)</h3>
+            <textarea id="userNotes" rows="3" style="width:100%; border-radius:20px; padding:12px;" placeholder="Write your study notes..."></textarea>
+        </div>
+    </div>
+
+    <!-- FAQ & Contact Form -->
+    <div class="container" style="display:grid; grid-template-columns:1fr 1fr; gap:30px; margin: 50px auto;">
+        <div class="glass-card" style="padding:24px;"><h3>❓ FAQ Accordion</h3><div id="faqContainer"></div></div>
+        <div class="glass-card" style="padding:24px;"><h3>📧 Contact Us</h3><input id="contactName" placeholder="Name"><input id="contactEmail" placeholder="Email"><textarea id="contactMsg" rows="2"></textarea><button id="sendContactBtn">Send Message</button></div>
+    </div>
+    <!-- Gallery & Event Countdown + Music -->
+    <div class="container" style="margin-bottom: 60px; display:flex; flex-wrap:wrap; gap:25px;">
+        <div class="glass-card" style="flex:1;padding:20px;"><h3>📸 Interactive Gallery</h3><div style="display:flex; gap:12px; flex-wrap:wrap;"><img src="https://picsum.photos/80/80?random=1" style="border-radius:20px;"><img src="https://picsum.photos/80/80?random=2" style="border-radius:20px;"><img src="https://picsum.photos/80/80?random=3" style="border-radius:20px;"></div></div>
+        <div class="glass-card" style="flex:1;padding:20px;"><h3>⏳ Event Countdown: Graduation Day</h3><div id="countdownTimer">00d : 00h : 00m : 00s</div><button id="audioBtn"><i class="fas fa-music"></i> Chill Beats</button><audio id="bgAudio" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"></audio></div>
+    </div>
+</main>
+
+<footer class="container" style="text-align: center; padding: 40px 0; border-top: 1px solid rgba(0,0,0,0.1); margin-top: 40px;">
+    <div><i class="fab fa-twitter"></i> <i class="fab fa-linkedin"></i> <i class="fab fa-github"></i> <i class="fab fa-instagram"></i></div>
+    <p>© 2025 EduNexus — Future of Learning</p>
+</footer>
+<div class="back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></div>
+
+<script>
+    // DOM elements & Data
+    const coursesData = [
+        { title: "AI & Machine Learning", category: "AI", progress: 78, video: "https://www.youtube.com/embed/dQw4w9WgXcQ", icon: "fa-brain" },
+        { title: "Full-Stack Web Dev", category: "Programming", progress: 45, video: "https://www.youtube.com/embed/dQw4w9WgXcQ", icon: "fa-code" },
+        { title: "Cybersecurity", category: "Networking", progress: 62, icon: "fa-shield-alt" },
+        { title: "Mathematics for Data Science", category: "Mathematics", progress: 30, icon: "fa-calculator" },
+        { title: "UI/UX Design", category: "Design", progress: 88, icon: "fa-paintbrush" }
+    ];
+    let currentUser = null;
+    let performanceChart = null;
+    // Helper: notify
+    function notify(msg) { let toast = document.createElement('div'); toast.className='notification-toast'; toast.innerText=msg; document.body.appendChild(toast); setTimeout(()=>toast.remove(),2500); }
+
+    // Counter animation
+    const counters = document.querySelectorAll('.counter');
+    const animateCounters = () => counters.forEach(c => { let target = +c.dataset.target; let update = () => { let val = +c.innerText; let step = target/40; if(val<target) { c.innerText = Math.ceil(val+step); setTimeout(update, 20); } else c.innerText=target; }; update(); });
+    window.addEventListener('load', animateCounters);
+
+    // dynamic courses
+    function renderCourses(filter = "") {
+        let filtered = coursesData.filter(c => c.category.toLowerCase().includes(filter.toLowerCase()) || c.title.toLowerCase().includes(filter.toLowerCase()));
+        document.getElementById('coursesGrid').innerHTML = filtered.map(c => `<div class="course-card glass-card" style="padding:20px;"><i class="fas ${c.icon} fa-2x"></i><h3>${c.title}</h3><p>${c.category}</p><progress value="${c.progress}" max="100" style="width:100%"></progress><p>${c.progress}% complete</p><button class="previewBtn" data-video="${c.video}">Preview Video <i class="fas fa-play"></i></button></div>`).join('');
+        document.querySelectorAll('.previewBtn').forEach(btn => btn.addEventListener('click', (e) => { let url = btn.dataset.video; let modal = document.createElement('div'); modal.className='modal'; modal.style.display='flex'; modal.innerHTML=`<div class="modal-content"><iframe width="100%" height="240" src="${url}" frameborder="0"></iframe><button onclick="this.closest('.modal').remove()">Close</button></div>`; document.body.appendChild(modal); }));
+    }
+    renderCourses();
+    // search filter
+    let searchInput = document.createElement('input'); searchInput.placeholder = "🔍 Search courses..."; searchInput.style.margin = '20px 0'; searchInput.classList.add('glass-card'); searchInput.style.padding='10px'; document.getElementById('coursesSection').prepend(searchInput);
+    searchInput.addEventListener('input', e => renderCourses(e.target.value));
+
+    // testimonial slider
+    const testimonials = [{name:"Sarah L.",text:"Incredible platform, the AI tools saved my semester!"},{name:"James K.",text:"Glassmorphic UI is stunning and smooth."},{name:"Prof. Lee",text:"Best dashboard for teachers and grade management."}];
+    const sliderDiv = document.getElementById('testimonialSlider');
+    testimonials.forEach(t => { let div = document.createElement('div'); div.className='testimonial-card'; div.innerHTML=`<i class="fas fa-quote-left"></i><p>${t.text}</p><h4>— ${t.name}</h4>`; sliderDiv.appendChild(div); });
+
+    // Student Auth & Dashboard + localStorage
+    let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+    function saveUsers() { localStorage.setItem('eduUsers', JSON.stringify(users)); }
+    document.getElementById('studentLoginBtn').addEventListener('click', () => {
+        let email = document.getElementById('studentEmail').value, pwd = document.getElementById('studentPassword').value;
+        if(!email||!pwd) { document.getElementById('studentMsg').innerText="Enter credentials"; return; }
+        let existing = users.find(u=>u.email===email);
+        if(!existing) { users.push({email, password:pwd, name:email.split('@')[0], enrolled:['AI & ML','Web Dev'], attendance:92, notifications:["Welcome to EduNexus!"]}); saveUsers(); notify("Account created!"); }
+        else if(existing.password !== pwd) { document.getElementById('studentMsg').innerText="Wrong password"; return; }
+        currentUser = existing || users.find(u=>u.email===email);
+        localStorage.setItem('activeStudent', JSON.stringify(currentUser));
+        showStudentDashboard();
+    });
+    function showStudentDashboard() {
+        document.getElementById('studentLoginForm').style.display='none';
+        document.getElementById('studentDashboard').style.display='block';
+        let user = JSON.parse(localStorage.getItem('activeStudent'));
+        if(!user) return;
+        document.getElementById('profileName').innerText = user.name || user.email;
+        let enrolledHtml = user.enrolled.map(c=>`<li>${c}</li>`).join('');
+        document.getElementById('enrolledList').innerHTML = enrolledHtml;
+        document.getElementById('attendancePercent').innerText = user.attendance+"%";
+        let notifHtml = user.notifications.map(n=>`<div>🔔 ${n}</div>`).join('');
+        document.getElementById('notifList').innerHTML = notifHtml;
+    }
+    document.getElementById('logoutStudentBtn')?.addEventListener('click',()=>{ localStorage.removeItem('activeStudent'); location.reload(); });
+    document.getElementById('editProfileBtn')?.addEventListener('click',()=>{ let newName=prompt("New display name"); if(newName){ let user=JSON.parse(localStorage.getItem('activeStudent')); user.name=newName; localStorage.setItem('activeStudent',JSON.stringify(user)); let idx=users.findIndex(u=>u.email===user.email); if(idx!==-1) users[idx].name=newName; saveUsers(); showStudentDashboard(); notify("Profile updated"); } });
+    if(localStorage.getItem('activeStudent')) showStudentDashboard();
+
+    // Teacher Portal login
+    document.getElementById('teacherLoginBtn').addEventListener('click',()=>{
+        let u = document.getElementById('teacherUser').value, p = document.getElementById('teacherPass').value;
+        if(u==='admin' && p==='123') { document.getElementById('teacherPanel').style.display='block'; notify("Teacher Login Success"); if(performanceChart) performanceChart.destroy(); const ctx = document.getElementById('performanceChart').getContext('2d'); performanceChart = new Chart(ctx, { type: 'bar', data: { labels: ['Jan','Feb','Mar'], datasets: [{ label: 'Avg Student Score', data: [78,82,88] }] } }); }
+        else notify("Invalid teacher credentials");
+    });
+    document.getElementById('uploadAssignBtn')?.addEventListener('click',()=>{ let title=document.getElementById('assignTitle').value; if(title) notify(`Assignment "${title}" uploaded!`); });
+    document.getElementById('addGradeBtn')?.addEventListener('click',()=>{ let student=document.getElementById('gradeStudent').value; let grade=document.getElementById('gradeValue').value; if(student && grade) notify(`Added grade ${grade} for ${student}`); });
+    document.getElementById('teacherLogoutBtn')?.addEventListener('click',()=>{ document.getElementById('teacherPanel').style.display='none'; });
+
+    // Quiz System + timer score & certificate
+    let quizQuestions = [{q:"What does HTML stand for?",options:["Hyper Text Markup Language","High Tech Modern Language"],correct:0},{q:"Which keyword declares a variable in JS?",options:["var","int"],correct:0}];
+    let quizHtml = ''; quizQuestions.forEach((q,idx)=>{ quizHtml+=`<p><strong>${idx+1}. ${q.q}</strong></p>${q.options.map((opt,i)=>`<label><input type="radio" name="q${idx}" value="${i}"> ${opt}</label><br>`).join('')}`; });
+    document.getElementById('quizQuestions').innerHTML = quizHtml;
+    document.getElementById('submitQuiz').addEventListener('click',()=>{ let score=0; quizQuestions.forEach((q,idx)=>{ let selected = document.querySelector(`input[name="q${idx}"]:checked`); if(selected && parseInt(selected.value)===q.correct) score++; }); document.getElementById('quizScore').innerHTML = `<strong>Your Score: ${score}/${quizQuestions.length}</strong>`; if(score===quizQuestions.length) notify("Perfect! Certificate ready."); });
+    document.getElementById('certificateBtn').addEventListener('click',()=>{ alert("🏅 Certificate of Completion \n Awarded to: "+(currentUser?.email || "Student")+"\nCourse: JS Fundamentals"); });
+
+    // Timetable + localStorage notes
+    let timetable = JSON.parse(localStorage.getItem('timetable')) || [];
+    function renderTimetable(){ let ul=document.getElementById('timetableList'); ul.innerHTML=timetable.map(t=>`<li>📘 ${t}</li>`).join(''); localStorage.setItem('timetable',JSON.stringify(timetable)); }
+    document.getElementById('addSlotBtn').addEventListener('click',()=>{ let sub=document.getElementById('timetableSubject').value; if(sub){timetable.push(sub); renderTimetable(); document.getElementById('timetableSubject').value=''; notify("Study slot added");}});
+    renderTimetable();
+    let notesArea = document.getElementById('userNotes'); if(localStorage.getItem('studyNotes')) notesArea.value = localStorage.getItem('studyNotes'); notesArea.addEventListener('input',()=>localStorage.setItem('studyNotes',notesArea.value));
+
+    // FAQ Accordion
+    const faqData = [{q:"How to enroll?",a:"Go to courses section and click enroll."},{q:"Is certificate free?",a:"Yes after quiz completion."}];
+    let faqDiv = document.getElementById('faqContainer'); faqData.forEach(f=>{ let btn = document.createElement('button'); btn.innerText=f.q; btn.style.background='none'; btn.style.color='var(--primary)'; btn.style.cursor='pointer'; let ans=document.createElement('p'); ans.style.display='none'; ans.innerText=f.a; btn.addEventListener('click',()=>{ ans.style.display=ans.style.display==='none'?'block':'none'; }); faqDiv.append(btn,ans); });
+
+    // Contact Form
+    document.getElementById('sendContactBtn').addEventListener('click',()=>{ let name=document.getElementById('contactName').value; if(name) notify(`Thanks ${name}, we'll reply soon!`); else notify("Please fill details"); });
+
+    // Countdown Timer
+    function countdown(){ let target = new Date("June 15, 2026 00:00:00").getTime(); let now=new Date().getTime(); let diff=target-now; if(diff<0){document.getElementById('countdownTimer').innerText="Event Started!"; return;} let d=Math.floor(diff/(1000*60*60*24)), h=Math.floor((diff%(24*3600000))/3600000), m=Math.floor((diff%3600000)/60000), s=Math.floor((diff%60000)/1000); document.getElementById('countdownTimer').innerText=`${d}d : ${h}h : ${m}m : ${s}s`; } setInterval(countdown,1000);
+    // Music control
+    let audio = document.getElementById('bgAudio'); let audioBtn = document.getElementById('audioBtn'); let playing=false; audioBtn.addEventListener('click',()=>{ if(playing){ audio.pause(); audioBtn.innerHTML='<i class="fas fa-music"></i> Play Music'; } else { audio.play(); audioBtn.innerHTML='<i class="fas fa-stop"></i> Stop'; } playing=!playing; });
+    // Dark Mode
+    const darkToggle = document.getElementById('darkModeToggle'); darkToggle.addEventListener('click',()=>{ document.body.classList.toggle('dark'); localStorage.setItem('darkTheme',document.body.classList.contains('dark')); });
+    if(localStorage.getItem('darkTheme')==='true') document.body.classList.add('dark');
+    // Typing animation for hero
+    const typedSpan = document.getElementById('typedText'); const phrases = ["Innovation", "Excellence", "AI Education"]; let idx=0, charIdx=0; function typeLoop(){ if(charIdx < phrases[idx].length){ typedSpan.innerText = phrases[idx].substring(0,charIdx+1); charIdx++; setTimeout(typeLoop,150); } else { setTimeout(()=>{ charIdx=0; idx=(idx+1)%phrases.length; typeLoop(); },2000); } } typeLoop();
+    // Back to top
+    document.getElementById('backToTop').addEventListener('click',()=>{ window.scrollTo({top:0,behavior:'smooth'}); });
+    // smooth scroll
+    document.querySelectorAll('[data-nav]').forEach(link=>link.addEventListener('click',e=>{ e.preventDefault(); let id=link.getAttribute('href'); if(id && id!=='#') document.querySelector(id)?.scrollIntoView({behavior:'smooth'}); }));
+    document.getElementById('getStartedBtn')?.addEventListener('click',()=>document.getElementById('studentPortal').scrollIntoView({behavior:'smooth'}));
+    document.getElementById('registerHeroBtn')?.addEventListener('click',()=>document.getElementById('studentPortal').scrollIntoView({behavior:'smooth'}));
+    document.getElementById('learnMoreBtn')?.addEventListener('click',()=>document.getElementById('coursesSection').scrollIntoView({behavior:'smooth'}));
+    const mobileIcon = document.getElementById('mobileMenuIcon'); const navLinks = document.getElementById('navLinks'); mobileIcon.addEventListener('click',()=>navLinks.classList.toggle('active'));
+</script>
+</body>
+</html>
